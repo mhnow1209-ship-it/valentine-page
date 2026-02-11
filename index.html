@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magical Valentine</title>
+<style>
+body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(270deg, #ffe6f2, #e6ccff, #ffb3d9);
+    background-size: 600% 600%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+    text-align: center;
+    animation: gradientShift 20s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+h1 {
+    color: #ff6699;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+#valentine-box {
+    width: 250px;
+    height: 150px;
+    background: #ff99cc;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 102, 153, 0.6);
+    transition: transform 0.2s;
+    position: relative;
+}
+
+#valentine-box:hover {
+    transform: scale(1.05);
+}
+
+#gengar-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-bottom: 40px;
+    display: none;
+}
+
+#gengar {
+    width: 100%;
+    animation: floatBounce 3s ease-in-out infinite;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: center;
+}
+
+@keyframes floatBounce {
+    0% { transform: translateY(0) rotate(-5deg); }
+    25% { transform: translateY(-15px) rotate(5deg); }
+    50% { transform: translateY(0) rotate(-5deg); }
+    75% { transform: translateY(-15px) rotate(5deg); }
+    100% { transform: translateY(0) rotate(-5deg); }
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.5s, left 0.3s;
+    position: absolute;
+    display: none;
+}
+
+#yes {
+    background: linear-gradient(45deg, #a64ca6, #ff66cc);
+    color: white;
+    z-index: 2;
+    box-shadow: 0 0 10px #ff66cc, 0 0 20px #a64ca6;
+    animation: glowPulse 1.5s infinite;
+}
+
+#no {
+    background: linear-gradient(45deg, #cccccc, #999999);
+    color: #333;
+    z-index: 1;
+    box-shadow: 0 0 10px #999999, 0 0 20px #cccccc;
+    animation: glowPulse 1.5s infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 10px #ff66cc, 0 0 20px #a64ca6; }
+    50% { box-shadow: 0 0 20px #ff99cc, 0 0 40px #cc66ff; }
+}
+
+#message {
+    font-size: 1.5rem;
+    color: #ff3366;
+    margin-top: 10px;
+    position: absolute;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.heart, .petal, .star {
+    position: absolute;
+    pointer-events: none;
+}
+
+.heart { font-size: 20px; color: rgba(255, 102, 153, 0.7); animation: floatUp 15s linear infinite; }
+.petal { font-size: 16px; color: rgba(255, 182, 193, 0.6); animation: floatDown 12s linear infinite; }
+.star { font-size: 8px; color: white; opacity: 0; animation: twinkle 2s infinite; }
+
+@keyframes floatUp { 0% { transform: translateY(100vh) scale(0.5); opacity:0.5 } 50% { opacity:1 } 100% { transform: translateY(-50px) scale(1); opacity:0; } }
+@keyframes floatDown { 0% { transform: translateY(-50px) scale(0.5); opacity:0 } 50% { opacity:1 } 100% { transform: translateY(100vh) scale(1); opacity:0; } }
+@keyframes twinkle { 0%,100%{opacity:0} 50%{opacity:1} }
+
+canvas { position: fixed; top: 0; left: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<h1 id="title">Will you be my Valentine? 💖</h1>
+
+<div id="valentine-box">Click Me 💌</div>
+
+<div id="gengar-container">
+    <img id="gengar" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt="Cute Gengar">
+</div>
+
+<button id="yes">Yes 💕</button>
+<button id="no">No 😢</button>
+
+<div id="message"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+const box = document.getElementById('valentine-box');
+const yesBtn = document.getElementById('yes');
+const noBtn = document.getElementById('no');
+const message = document.getElementById('message');
+const container = document.getElementById('gengar-container');
+const title = document.getElementById('title');
+
+let hearts = [];
+
+// Floating petals
+function createPetal() {
+    const petal = document.createElement('div');
+    petal.classList.add('petal');
+    petal.textContent = '🌸';
+    petal.style.left = Math.random() * window.innerWidth + 'px';
+    petal.style.fontSize = (12 + Math.random()*20)+'px';
+    document.body.appendChild(petal);
+    setTimeout(()=>petal.remove(), 12000);
+}
+setInterval(createPetal, 500);
+
+// Twinkling stars
+function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    star.style.left = Math.random()*window.innerWidth+'px';
+    star.style.top = Math.random()*window.innerHeight+'px';
+    document.body.appendChild(star);
+    setTimeout(()=>star.remove(),2000+Math.random()*1000);
+}
+setInterval(createStar, 200);
+
+// Buttons side by side
+function positionButtons() {
+    const centerX = window.innerWidth / 2;
+    const spacing = 20;
+    yesBtn.style.left = (centerX - yesBtn.offsetWidth - spacing/2)+'px';
+    noBtn.style.left = (centerX + spacing/2)+'px';
+    const topPos = container.offsetTop + container.offsetHeight + 20;
+    yesBtn.style.top = topPos+'px';
+    noBtn.style.top = topPos+'px';
+}
+window.addEventListener('resize', positionButtons);
+
+// No button dodge
+function moveNoButton() {
+    const padding = 50;
+    const x = Math.random()*(window.innerWidth-padding);
+    const y = Math.random()*(window.innerHeight-padding);
+    noBtn.style.left = x+'px';
+    noBtn.style.top = y+'px';
+}
+noBtn.addEventListener('mouseover', moveNoButton);
+
+// Hearts spiral around Gengar
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    heart.textContent = '💜';
+    container.appendChild(heart);
+    const radius = 70 + Math.random()*20;
+    const speed = 0.02 + Math.random()*0.02;
+    const angle = Math.random()*Math.PI*2;
+    const fadeSpeed = 0.005 + Math.random()*0.003;
+    hearts.push({el:heart,radius,angle,speed,opacity:1,fadeSpeed});
+}
+function animateHearts(){
+    hearts.forEach((h,i)=>{
+        h.angle += h.speed;
+        const x = h.radius*Math.cos(h.angle)+container.offsetWidth/2-10;
+        const y = h.radius*Math.sin(h.angle)+container.offsetHeight/2-10;
+        h.el.style.left = x+'px';
+        h.el.style.top = y+'px';
+        h.opacity -= h.fadeSpeed;
+        h.el.style.opacity = h.opacity;
+        if(h.opacity<=0){h.el.remove(); hearts.splice(i,1);}
+    });
+    requestAnimationFrame(animateHearts);
+}
+
+// Box click triggers interaction
+box.addEventListener('click', ()=>{
+    box.style.display='none';
+    container.style.display='block';
+    yesBtn.style.display='block';
+    noBtn.style.display='block';
+    title.style.opacity=1;
+    positionButtons();
+    setInterval(createHeart,400);
+    animateHearts();
+});
+
+// Yes click
+yesBtn.addEventListener('click', ()=>{
+    noBtn.style.display='none';
+    confetti({particleCount:150,spread:70,origin:{y:0.6}});
+    yesBtn.style.left = (window.innerWidth/2 - yesBtn.offsetWidth/2)+'px';
+    message.textContent="Yay! 💖 I'm so happy you said yes!";
+    message.style.left = (window.innerWidth/2 - message.offsetWidth/2)+'px';
+    message.style.top = (yesBtn.offsetTop+yesBtn.offsetHeight+10)+'px';
+    message.style.opacity=1;
+    message.style.transform='scale(1)';
+    yesBtn.style.transform='scale(1.4)';
+    setTimeout(()=>yesBtn.style.transform='scale(1.2)',300);
+});
+</script>
+</body>
+</html>
